@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Apresentação visual e interativa em scrollytelling do Módulo 1: Estrutura do Sistema Financeiro Nacional (SFN)." />
+  <title>Módulo 1 — Estrutura Visual do SFN</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --bg2: #0d0c0f;
+      --tx: #f4f4f5;
+      --mut: #a3a7ae;
+      --red: #d32f2f;
+      --red2: #ff3b3b;
+      --bordo: #721915;
+      --amb: #ffb020;
+      --ok: #7d8794;
+      --green: #38b86a;
+      --blue: #58a6ff;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-strong: rgba(255, 255, 255, 0.09);
+      --bd: rgba(255, 255, 255, 0.13);
+      --bd-red: rgba(255, 59, 59, 0.42);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --radius: 18px;
+      --maxw: 1180px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--tx); font-family: var(--font); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { min-height: 100svh; background: var(--bg); color: var(--tx); overflow-x: hidden; line-height: 1.45; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Atmosphere */
+    #fundo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .vinheta { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 80% 72% at 50% 45%, rgba(5, 5, 6, 0.05) 0%, rgba(5, 5, 6, 0.65) 70%, rgba(5, 5, 6, 0.94) 100%); }
+    #barra { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: linear-gradient(90deg, var(--bordo), var(--red), var(--red2)); transform-origin: left center; transform: scaleX(0); z-index: 60; box-shadow: 0 0 12px rgba(255, 59, 59, 0.55); will-change: transform; }
+
+    /* Header */
+    header.topo {
+      position: fixed; top: 3px; left: 0; right: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 22px; background: rgba(5, 5, 6, 0.66);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .marca { display: inline-flex; align-items: center; gap: 10px; color: var(--tx); text-decoration: none; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .marca-icone { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--bordo), var(--red)); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 14px rgba(211, 47, 47, 0.45); flex-shrink: 0; }
+    .header-dir { display: flex; align-items: center; gap: 7px; position: relative; }
+    .nav-btn { appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: var(--glass); border: 1px solid var(--bd); color: var(--tx); font-size: 12px; font-weight: 600; font-family: inherit; transition: background 0.15s, border-color 0.15s; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    #cap { appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--bd); color: var(--tx); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    #cap:hover { border-color: var(--bd-red); background: rgba(211, 47, 47, 0.16); }
+    #capCount { color: var(--red2); font-weight: 800; }
+    #capMenu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 240px; padding: 6px; border-radius: 14px; background: rgba(13, 12, 15, 0.97); border: 1px solid var(--bd); backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72); display: none; flex-direction: column; gap: 2px; }
+    #capMenu.open { display: flex; }
+    #capMenu a { padding: 8px 11px; border-radius: 9px; font-size: 12px; color: var(--mut); text-decoration: none; transition: background 0.15s, color 0.15s; }
+    #capMenu a:hover, #capMenu a.active { background: rgba(211, 47, 47, 0.18); color: var(--tx); }
+
+    main { position: relative; z-index: 2; }
+    .glass { background: var(--glass); border: 1px solid var(--bd); border-radius: var(--radius); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .glass-alert { background: rgba(211, 47, 47, 0.12); border-color: var(--bd-red); }
+    .glass-amb { background: rgba(255, 176, 32, 0.09); border-color: rgba(255, 176, 32, 0.36); }
+
+    /* Hero */
+    .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 96px 24px 64px; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--bd); color: var(--mut); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(2.3rem, 6.4vw, 5rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-transform: uppercase; max-width: 15ch; }
+    .glow { color: var(--red2); text-shadow: 0 0 28px rgba(255, 59, 59, 0.58), 0 0 64px rgba(211, 47, 47, 0.38); }
+    .hero-sub { margin-top: 18px; max-width: 52ch; font-size: clamp(1rem, 1.7vw, 1.15rem); color: var(--mut); }
+    .hero-badges { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .hero-badges span { padding: 6px 12px; border-radius: 999px; background: var(--glass); border: 1px solid var(--bd); font-size: 12px; color: var(--tx); font-weight: 600; }
+    .scroll-cue { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mut); animation: bob 2.2s ease-in-out infinite; }
+    @keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 7px); } }
+
+    /* Scenes */
+    .cena { position: relative; min-height: 155svh; --p: 0; }
+    .pin { position: sticky; top: 0; height: 100svh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 72px 24px 26px; overflow: hidden; }
+    .palco { width: 100%; max-width: var(--maxw); display: flex; flex-direction: column; gap: 18px; }
+    .palco-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+    .eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red2); margin-bottom: 4px; }
+    .slide-title { font-size: clamp(1.45rem, 2.7vw, 2.1rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
+    .slide-lead { font-size: 13.5px; color: var(--mut); max-width: 58ch; }
+
+    .stage-box { padding: 18px 20px; width: 100%; min-width: 0; }
+    .stage-box svg { width: 100%; height: auto; display: block; max-height: 410px; }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; width: 100%; }
+    .split-wide { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; align-items: stretch; width: 100%; }
+
+    .chips-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mini-chip { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--glass); border: 1px solid var(--bd); color: var(--tx); }
+    .mini-chip.red { background: rgba(211, 47, 47, 0.2); border-color: var(--bd-red); color: #ffb3b3; }
+    .mini-chip.amb { background: rgba(255, 176, 32, 0.15); border-color: rgba(255, 176, 32, 0.4); color: #ffd98a; }
+    .mini-chip.ok { background: rgba(56, 184, 106, 0.15); border-color: rgba(56, 184, 106, 0.35); color: #90e8b2; }
+
+    /* Interactive Banco Múltiplo Builder */
+    .carteiras-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .carteira-btn {
+      appearance: none; cursor: pointer; text-align: left; font-family: inherit;
+      padding: 13px 14px; border-radius: 13px; background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--bd); color: var(--tx); transition: all 0.18s ease;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .carteira-btn:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); }
+    .carteira-btn.sel { background: rgba(211, 47, 47, 0.24); border-color: var(--red2); box-shadow: 0 0 18px rgba(255, 59, 59, 0.22); }
+    .carteira-btn strong { font-size: 13px; }
+    .carteira-btn span { font-size: 11px; color: var(--mut); }
+    .builder-status {
+      padding: 14px 16px; border-radius: 13px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--bd); transition: border-color 0.2s, background 0.2s;
+    }
+    .builder-status.valid { background: rgba(56, 184, 106, 0.12); border-color: rgba(56, 184, 106, 0.4); }
+    .builder-status.invalid { background: rgba(211, 47, 47, 0.12); border-color: var(--bd-red); }
+
+    /* Animated SVG draw-in */
+    .draw-line { stroke-dasharray: 420; stroke-dashoffset: calc(420 * (1 - var(--draw, 1))); transition: stroke-dashoffset 0.12s linear; }
+    .pop-node { opacity: var(--op, 1); transform: translateY(calc((1 - var(--op, 1)) * 12px)); transition: opacity 0.25s ease, transform 0.25s ease; }
+
+    /* Money Flow Canvas */
+    #cvMarkets { width: 100%; height: 340px; display: block; border-radius: 12px; }
+
+    /* Severity Comparison Bars */
+    .regime-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .regime-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .regime-card h3 { font-size: 16px; font-weight: 800; }
+    .regime-card p { font-size: 12.5px; color: var(--mut); }
+    .meter-row { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--mut); }
+    .meter-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    /* Closing */
+    .encerramento { position: relative; z-index: 2; max-width: var(--maxw); margin: 0 auto; padding: 28px 24px 52px; }
+    .enc-card { padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--mut); }
+    footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ok); }
+
+    :is(a, button):focus-visible { outline: 2px solid var(--red2); outline-offset: 2px; }
+
+    @media (max-width: 860px) {
+      html, body { max-width: 100%; overflow-x: hidden; }
+      header.topo { padding: 10px 12px; }
+      .marca span:last-child, .nav-txt { display: none; }
+      .cena { min-height: auto; }
+      .pin { position: relative; height: auto; padding: 36px 14px 26px; overflow: visible; }
+      .split, .split-wide, .regime-grid { grid-template-columns: 1fr; }
+      .carteiras-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pop-node { opacity: 1 !important; transform: none !important; }
+      .draw-line { stroke-dashoffset: 0 !important; }
+      #cvMarkets { height: 290px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .scroll-cue { animation: none; }
+      .cena { min-height: auto; }
+      .pin { position: relative; height: auto; padding: 48px 24px 28px; }
+      .pop-node { opacity: 1 !important; transform: none !important; }
+      .draw-line { stroke-dashoffset: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fundo" aria-hidden="true"></canvas>
+  <div class="vinheta" aria-hidden="true"></div>
+  <div id="barra" aria-hidden="true"></div>
+
+  <header class="topo">
+    <a href="#abertura" class="marca">
+      <span class="marca-icone" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M2 9l10-6 10 6"/></svg>
+      </span>
+      <span>Módulo 1 · SFN</span>
+    </a>
+    <div class="header-dir">
+      <button id="btnPrev" type="button" class="nav-btn" aria-label="Slide anterior">← <span class="nav-txt">Anterior</span></button>
+      <button id="btnNext" type="button" class="nav-btn" aria-label="Próximo slide"><span class="nav-txt">Próximo</span> →</button>
+      <button id="cap" type="button" aria-expanded="false" aria-controls="capMenu">
+        <span id="capCount" class="tabular-nums">0 / 9</span>
+        <span id="capLabel">Abertura</span>
+      </button>
+      <nav id="capMenu" aria-label="Ir para slide">
+        <a href="#abertura">Abertura</a>
+        <a href="#slide-1">1 · Hierarquia do SFN</a>
+        <a href="#slide-2">2 · Organograma dos 3 Ramos</a>
+        <a href="#slide-3">3 · CMN e Comoc</a>
+        <a href="#slide-4">4 · BCB e Ciclo Copom</a>
+        <a href="#slide-5">5 · Fluxo de Recursos</a>
+        <a href="#slide-6">6 · Simulador Banco Múltiplo</a>
+        <a href="#slide-7">7 · Executores e Não IFs</a>
+        <a href="#slide-8">8 · Fluxo dos 4 Mercados</a>
+        <a href="#slide-9">9 · Sanções e Regimes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="abertura" class="hero" data-cap="Abertura" data-num="0" data-intensity="0.55">
+      <div class="hero-eyebrow">Mapa Visual Interativo · Módulo 1</div>
+      <h1>Sistema Financeiro <span class="glow">Nacional</span></h1>
+      <p class="hero-sub">Uma leitura gráfica e animada da estrutura do SFN — diagramas, fluxos em tempo real e simulador interativo mantendo todos os tópicos essenciais.</p>
+      <div class="hero-badges">
+        <span>9 visões gráficas</span>
+        <span>Fluxo animado de mercados</span>
+        <span>Simulador de Banco Múltiplo</span>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Role para explorar</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </section>
+
+    <!-- SLIDE 1: PIRÂMIDE SFN -->
+    <section id="slide-1" class="cena" data-cap="Hierarquia" data-num="1" data-intensity="0.8">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 1 de 9 · Base Constitucional (Leis Complementares)</span>
+              <h2 class="slide-title">Arquitetura em 3 Níveis e 2 Subsistemas</h2>
+            </div>
+            <div class="chips-strip">
+              <span class="mini-chip red">Subsistema Normativo</span>
+              <span class="mini-chip">Subsistema de Intermediação</span>
+            </div>
+          </div>
+          <div class="glass stage-box">
+            <svg viewBox="0 0 920 360" role="img" aria-label="Pirâmide interativa dos 3 níveis hierárquicos do SFN">
+              <rect class="pop-node" data-step="0.0" x="18" y="18" width="884" height="212" rx="18" fill="rgba(211,47,47,0.06)" stroke="rgba(255,59,59,0.42)" stroke-width="1.5" stroke-dasharray="7 5"/>
+              <text x="38" y="42" fill="#ff9c9c" font-size="12" font-weight="800" letter-spacing="1.6">SUBSISTEMA NORMATIVO (REGRAS + FISCALIZAÇÃO)</text>
+
+              <g class="pop-node" data-step="0.05">
+                <polygon points="460,46 285,126 635,126" fill="url(#gRed)" stroke="#ff6b6b" stroke-width="1.5"/>
+                <text x="460" y="98" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">1. NORMATIZADORES</text>
+                <text x="460" y="117" text-anchor="middle" fill="#ffd9d9" font-size="12">Definem as regras gerais (CMN · CNSP · CNPC)</text>
+              </g>
+
+              <g class="pop-node" data-step="0.28">
+                <polygon points="274,136 646,136 742,216 178,216" fill="rgba(114,25,21,0.92)" stroke="rgba(255,107,107,0.5)" stroke-width="1.5"/>
+                <text x="460" y="172" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">2. SUPERVISORES</text>
+                <text x="460" y="196" text-anchor="middle" fill="#f0d9d7" font-size="12.5">Detalham normas e fiscalizam (BCB · CVM · Susep · Previc)</text>
+              </g>
+
+              <rect class="pop-node" data-step="0.50" x="18" y="242" width="884" height="100" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="7 5"/>
+              <text x="38" y="264" fill="#a3a7ae" font-size="11.5" font-weight="800" letter-spacing="1.6">SUBSISTEMA DE INTERMEDIAÇÃO</text>
+              <g class="pop-node" data-step="0.52">
+                <rect x="76" y="274" width="768" height="56" rx="12" fill="rgba(125,135,148,0.26)" stroke="rgba(255,255,255,0.28)"/>
+                <text x="460" y="300" text-anchor="middle" fill="#f4f4f5" font-size="19" font-weight="800">3. OPERADORES</text>
+                <text x="460" y="319" text-anchor="middle" fill="#d4d8df" font-size="12">Ofertam produtos e serviços diretamente ao público (Bancos, Bolsas, Seguradoras, IPs...)</text>
+              </g>
+
+              <defs>
+                <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ff3b3b"/>
+                  <stop offset="100%" stop-color="#b81f1f"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ORGANOGRAMA DOS 3 RAMOS -->
+    <section id="slide-2" class="cena" data-cap="Três Ramos" data-num="2" data-intensity="0.9">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 2 de 9 · Órgãos Normativos</span>
+              <h2 class="slide-title">Os Três Ramos do SFN em Árvore</h2>
+            </div>
+            <span class="mini-chip amb">LC nº 213/2025 · Proteção Patrimonial Mutualista</span>
+          </div>
+          <div class="glass stage-box">
+            <svg viewBox="0 0 920 350" role="img" aria-label="Organograma conectando o SFN aos três ramos CMN, CNSP e CNPC">
+              <rect x="355" y="14" width="210" height="52" rx="14" fill="url(#gRed)" stroke="#ff7c7c"/>
+              <text x="460" y="46" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">SFN</text>
+
+              <path class="draw-line" data-draw-min="0.05" d="M460 66 V98 H160 V126 M460 98 V126 M460 98 H760 V126" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+
+              <!-- CMN -->
+              <g class="pop-node" data-step="0.1">
+                <rect x="36" y="126" width="248" height="72" rx="14" fill="rgba(211,47,47,0.22)" stroke="#ff3b3b" stroke-width="1.6"/>
+                <text x="160" y="156" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">CMN</text>
+                <text x="160" y="178" text-anchor="middle" fill="#ffd9d9" font-size="11.5">Moeda · Crédito · Capitais · Câmbio</text>
+                <path d="M160 198 V232 M100 232 H220 M100 232 V248 M220 232 V248" stroke="#ff6b6b" stroke-width="2" fill="none"/>
+                <rect x="46" y="248" width="108" height="58" rx="11" fill="rgba(13,12,15,0.9)" stroke="#ff6b6b"/>
+                <text x="100" y="276" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">BCB</text>
+                <text x="100" y="294" text-anchor="middle" fill="#a3a7ae" font-size="10">Moeda/Crédito/Câmbio</text>
+                <rect x="166" y="248" width="108" height="58" rx="11" fill="rgba(13,12,15,0.9)" stroke="#ff6b6b"/>
+                <text x="220" y="276" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">CVM</text>
+                <text x="220" y="294" text-anchor="middle" fill="#a3a7ae" font-size="10">Capitais / Ações</text>
+              </g>
+
+              <!-- CNSP -->
+              <g class="pop-node" data-step="0.28">
+                <rect x="336" y="126" width="248" height="72" rx="14" fill="rgba(255,176,32,0.14)" stroke="#ffb020" stroke-width="1.6"/>
+                <text x="460" y="154" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">CNSP</text>
+                <text x="460" y="173" text-anchor="middle" fill="#ffe19e" font-size="10.8">Seguros · Resseguros · Prev. Aberta</text>
+                <text x="460" y="188" text-anchor="middle" fill="#ffe19e" font-size="10.5">Capitaliz. · Coop. · Mutualista</text>
+                <path d="M460 198 V248" stroke="#ffb020" stroke-width="2"/>
+                <rect x="380" y="248" width="160" height="58" rx="11" fill="rgba(13,12,15,0.9)" stroke="#ffb020"/>
+                <text x="460" y="276" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">SUSEP</text>
+                <text x="460" y="294" text-anchor="middle" fill="#a3a7ae" font-size="10">Supervisão do ramo</text>
+              </g>
+
+              <!-- CNPC -->
+              <g class="pop-node" data-step="0.46">
+                <rect x="636" y="126" width="248" height="72" rx="14" fill="rgba(125,135,148,0.18)" stroke="#9aa3af" stroke-width="1.6"/>
+                <text x="760" y="156" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">CNPC</text>
+                <text x="760" y="178" text-anchor="middle" fill="#d4d8df" font-size="11.5">Previdência Fechada (Fundos de Pensão)</text>
+                <path d="M760 198 V248" stroke="#9aa3af" stroke-width="2"/>
+                <rect x="680" y="248" width="160" height="58" rx="11" fill="rgba(13,12,15,0.9)" stroke="#9aa3af"/>
+                <text x="760" y="276" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">PREVIC</text>
+                <text x="760" y="294" text-anchor="middle" fill="#a3a7ae" font-size="10">Fundos de pensão</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CMN & COMOC (MESA DE 3 ASSENTOS) -->
+    <section id="slide-3" class="cena" data-cap="CMN e Comoc" data-num="3" data-intensity="0.95">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 3 de 9 · Lei nº 4.595/1964</span>
+              <h2 class="slide-title">Conselho Monetário Nacional (CMN) e Comoc</h2>
+            </div>
+            <span class="mini-chip red">Instância máxima · Não é recursal</span>
+          </div>
+          <div class="glass stage-box">
+            <svg viewBox="0 0 920 330" role="img" aria-label="Mesa do CMN com 3 assentos, Comoc e BCB">
+              <!-- Central Council Table -->
+              <ellipse cx="460" cy="145" rx="170" ry="64" fill="rgba(114,25,21,0.55)" stroke="#ff3b3b" stroke-width="2.5"/>
+              <text x="460" y="140" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">CMN</text>
+              <text x="460" y="162" text-anchor="middle" fill="#ffd9d9" font-size="11.5">Estabilidade da moeda · Dívida Pública Federal</text>
+
+              <!-- 3 Chairs -->
+              <g class="pop-node" data-step="0.05">
+                <rect x="355" y="14" width="210" height="50" rx="25" fill="rgba(255,59,59,0.28)" stroke="#ff6b6b" stroke-width="1.8"/>
+                <text x="460" y="38" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="800">Ministro da Fazenda</text>
+                <text x="460" y="53" text-anchor="middle" fill="#ffb3b3" font-size="10.5">PRESIDENTE DO CONSELHO</text>
+              </g>
+
+              <g class="pop-node" data-step="0.18">
+                <rect x="74" y="120" width="196" height="50" rx="25" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+                <text x="172" y="143" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Min. Planejamento</text>
+                <text x="172" y="159" text-anchor="middle" fill="#a3a7ae" font-size="10.5">e Orçamento</text>
+              </g>
+
+              <g class="pop-node" data-step="0.30">
+                <rect x="650" y="120" width="196" height="50" rx="25" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+                <text x="748" y="143" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Presidente do BCB</text>
+                <text x="748" y="159" text-anchor="middle" fill="#a3a7ae" font-size="10.5">Membro permanente</text>
+              </g>
+
+              <!-- Support & Output -->
+              <path class="draw-line" data-draw-min="0.35" d="M370 202 L270 250 M550 202 L650 250" stroke="rgba(255,255,255,0.45)" stroke-width="2" fill="none"/>
+
+              <g class="pop-node" data-step="0.42">
+                <rect x="112" y="246" width="290" height="68" rx="14" fill="rgba(255,176,32,0.12)" stroke="#ffb020" stroke-width="1.5"/>
+                <text x="257" y="274" text-anchor="middle" fill="#ffd27a" font-size="15" font-weight="800">COMOC</text>
+                <text x="257" y="294" text-anchor="middle" fill="#e6dcc3" font-size="11.5">Assessoramento técnico (Moeda e Crédito)</text>
+              </g>
+
+              <g class="pop-node" data-step="0.52">
+                <rect x="518" y="246" width="290" height="68" rx="14" fill="rgba(211,47,47,0.18)" stroke="#ff3b3b" stroke-width="1.5"/>
+                <text x="663" y="274" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">BCB · Secretaria-Executiva</text>
+                <text x="663" y="294" text-anchor="middle" fill="#ffd9d9" font-size="11.5">Publica as Resoluções aprovadas pelo CMN</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: BCB HUB + COPOM 8 REUNIÕES -->
+    <section id="slide-4" class="cena" data-cap="BCB e Copom" data-num="4" data-intensity="1.1">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 4 de 9 · Autonomia — LC nº 179/2021</span>
+              <h2 class="slide-title">Banco Central do Brasil (BCB) e Ciclo do Copom</h2>
+            </div>
+            <span class="mini-chip">Sem vinculação a Ministério</span>
+          </div>
+          <div class="split-wide">
+            <div class="glass stage-box">
+              <svg viewBox="0 0 540 310" role="img" aria-label="As 4 funções clássicas ao redor do BCB">
+                <circle cx="270" cy="155" r="56" fill="url(#gRed)" stroke="#ff8a8a" stroke-width="2"/>
+                <text x="270" y="152" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">BCB</text>
+                <text x="270" y="170" text-anchor="middle" fill="#ffd9d9" font-size="10">Sistema Selic</text>
+
+                <path class="draw-line" d="M220 124 L152 78 M320 124 L388 78 M220 186 L152 232 M320 186 L388 232" stroke="rgba(255,59,59,0.55)" stroke-width="2"/>
+
+                <g class="pop-node" data-step="0.06">
+                  <rect x="14" y="26" width="182" height="72" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)"/>
+                  <text x="105" y="54" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Emissor de Moeda</text>
+                  <text x="105" y="72" text-anchor="middle" fill="#a3a7ae" font-size="10.5">Monopólio + meio circulante</text>
+                </g>
+                <g class="pop-node" data-step="0.2">
+                  <rect x="344" y="26" width="182" height="72" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)"/>
+                  <text x="435" y="54" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Banco dos Bancos</text>
+                  <text x="435" y="72" text-anchor="middle" fill="#a3a7ae" font-size="10.5">Contas IF + redesconto</text>
+                </g>
+                <g class="pop-node" data-step="0.34">
+                  <rect x="14" y="212" width="182" height="72" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)"/>
+                  <text x="105" y="240" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Banqueiro do Governo</text>
+                  <text x="105" y="258" text-anchor="middle" fill="#a3a7ae" font-size="10.5">Conta Única + Reservas</text>
+                </g>
+                <g class="pop-node" data-step="0.48">
+                  <rect x="344" y="212" width="182" height="72" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)"/>
+                  <text x="435" y="240" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Políticas + Supervisor</text>
+                  <text x="435" y="258" text-anchor="middle" fill="#a3a7ae" font-size="10.5">Monetária, cambial e SFN</text>
+                </g>
+              </svg>
+            </div>
+            <div class="glass glass-amb stage-box" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;">
+              <span class="mini-chip amb">COPOM · Meta Taxa Selic</span>
+              <svg viewBox="0 0 220 220" style="max-width:200px;" role="img" aria-label="Ciclo anual do Copom com 8 reuniões a cada 45 dias">
+                <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="14"/>
+                <circle id="copomArc" cx="110" cy="110" r="82" fill="none" stroke="#ffb020" stroke-width="14" stroke-dasharray="515" stroke-dashoffset="160" stroke-linecap="round" transform="rotate(-90 110 110)"/>
+                <text x="110" y="106" text-anchor="middle" fill="#fff" font-size="30" font-weight="800" class="tabular-nums">8×</text>
+                <text x="110" y="128" text-anchor="middle" fill="#ffd27a" font-size="12" font-weight="700">por ano</text>
+                <text x="110" y="146" text-anchor="middle" fill="#a3a7ae" font-size="10.5">a cada 45 dias</text>
+              </svg>
+              <p style="font-size:12px;color:var(--mut);">Presidente + Diretores do BCB definem a meta da Selic</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: SUPERVISORES E RECURSAIS (FLUXOGRAMA) -->
+    <section id="slide-5" class="cena" data-cap="Supervisores" data-num="5" data-intensity="0.9">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 5 de 9 · Fiscalização e 2º Grau Administrativo</span>
+              <h2 class="slide-title">Para onde vão os Recursos contra Sanções</h2>
+            </div>
+          </div>
+          <div class="glass stage-box">
+            <svg viewBox="0 0 920 340" role="img" aria-label="Fluxograma de recursos dos órgãos supervisores para CRSFN e CRSNSP">
+              <!-- Column 1: 1º grau -->
+              <g class="pop-node" data-step="0.05">
+                <rect x="34" y="24" width="230" height="58" rx="12" fill="rgba(211,47,47,0.22)" stroke="#ff3b3b"/>
+                <text x="149" y="50" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">BCB</text>
+                <text x="149" y="68" text-anchor="middle" fill="#ffd9d9" font-size="10.5">Sanções financeiras</text>
+              </g>
+              <g class="pop-node" data-step="0.14">
+                <rect x="34" y="96" width="230" height="58" rx="12" fill="rgba(211,47,47,0.18)" stroke="#ff6b6b"/>
+                <text x="149" y="122" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">CVM</text>
+                <text x="149" y="140" text-anchor="middle" fill="#a3a7ae" font-size="10.5">Valores mobiliários (ações)</text>
+              </g>
+              <g class="pop-node" data-step="0.22">
+                <rect x="34" y="168" width="230" height="58" rx="12" fill="rgba(255,176,32,0.14)" stroke="#ffb020"/>
+                <text x="149" y="194" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">COAF / SUSEP</text>
+                <text x="149" y="212" text-anchor="middle" fill="#ffe19e" font-size="10.5">Lavagem de dinheiro · Seguros</text>
+              </g>
+              <g class="pop-node" data-step="0.3">
+                <rect x="34" y="252" width="230" height="58" rx="12" fill="rgba(125,135,148,0.18)" stroke="#9aa3af"/>
+                <text x="149" y="278" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">PREVIC</text>
+                <text x="149" y="296" text-anchor="middle" fill="#d4d8df" font-size="10.5">Prev. fechada (fundos de pensão)</text>
+              </g>
+
+              <!-- Arrows -->
+              <path class="draw-line" d="M264 53 H430 V96 M264 125 H430 M264 188 H430 V138" fill="none" stroke="#ff6b6b" stroke-width="2.4"/>
+              <path class="draw-line" d="M264 212 H370 V250 H520" fill="none" stroke="#ffb020" stroke-width="2.4"/>
+
+              <!-- Column 2: 2º grau -->
+              <g class="pop-node" data-step="0.38">
+                <rect x="520" y="54" width="366" height="114" rx="16" fill="rgba(211,47,47,0.22)" stroke="#ff3b3b" stroke-width="2"/>
+                <text x="703" y="92" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">CRSFN</text>
+                <text x="703" y="116" text-anchor="middle" fill="#ffd9d9" font-size="12" font-weight="700">Ministério da Fazenda · 2º grau</text>
+                <text x="703" y="138" text-anchor="middle" fill="#e6cfcd" font-size="11">Última instância administrativa (BCB, CVM, Coaf e Susep/PLD)</text>
+              </g>
+
+              <g class="pop-node" data-step="0.52">
+                <rect x="520" y="206" width="366" height="100" rx="16" fill="rgba(255,176,32,0.14)" stroke="#ffb020" stroke-width="2"/>
+                <text x="703" y="242" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">CRSNSP</text>
+                <text x="703" y="264" text-anchor="middle" fill="#ffe19e" font-size="12" font-weight="700">Mercado de Seguros · 2º grau</text>
+                <text x="703" y="284" text-anchor="middle" fill="#d6c9c7" font-size="11">Recursos contra sanções da Susep em seguros</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: SIMULADOR INTERATIVO DE BANCO MÚLTIPLO -->
+    <section id="slide-6" class="cena" data-cap="Banco Múltiplo" data-num="6" data-intensity="1.05">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 6 de 9 · Art. 17 (Lei nº 4.595/64) · Res. CMN nº 2.099/94</span>
+              <h2 class="slide-title">Monte um Banco Múltiplo (clique nas carteiras)</h2>
+            </div>
+            <div class="chips-strip">
+              <span class="mini-chip ok">Bancária = capta depósito à vista</span>
+              <span class="mini-chip">Constituído como S.A.</span>
+            </div>
+          </div>
+
+          <div class="split-wide">
+            <div class="glass stage-box" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="carteiras-grid" id="cartGrid">
+                <button type="button" class="carteira-btn sel" data-c="comercial"><strong>Comercial</strong><span>Depósito à vista (obrig. ou inv.)</span></button>
+                <button type="button" class="carteira-btn sel" data-c="investimento"><strong>Investimento</strong><span>Médio/longo (obrig. ou com.)</span></button>
+                <button type="button" class="carteira-btn" data-c="desenvolvimento"><strong>Desenvolvimento</strong><span>Restrita a bancos públicos</span></button>
+                <button type="button" class="carteira-btn" data-c="imobiliario"><strong>Crédito Imobiliário</strong><span>Financiamento habitacional</span></button>
+                <button type="button" class="carteira-btn" data-c="arrendamento"><strong>Arrendamento Mercantil</strong><span>Leasing</span></button>
+                <button type="button" class="carteira-btn" data-c="cfi"><strong>Créd., Fin. e Invest.</strong><span>Financeira (CDC)</span></button>
+              </div>
+              <p style="font-size:12px;color:var(--mut);">São <strong>bancárias</strong>: bancos comerciais, bancos múltiplos c/ carteira comercial, caixas econômicas e cooperativas de crédito.</p>
+            </div>
+            <div id="builderResult" class="builder-status valid">
+              <span id="builderBadge" class="mini-chip ok" style="align-self:flex-start;">Banco Múltiplo Válido</span>
+              <h3 id="builderTitle" style="font-size:20px;font-weight:800;">2 carteiras selecionadas</h3>
+              <p id="builderDesc" style="font-size:13px;color:var(--mut);">Cumpre a Res. CMN nº 2.099/1994 e é classificado como instituição <strong>bancária</strong> (possui carteira comercial).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: EXECUTORES FEDERAIS + NÃO IFs -->
+    <section id="slide-7" class="cena" data-cap="Executores" data-num="7" data-intensity="0.95">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 7 de 9 · Mapa do Ecossistema</span>
+              <h2 class="slide-title">Executores Federais × Operadores Não Financeiros</h2>
+            </div>
+          </div>
+          <div class="glass stage-box">
+            <svg viewBox="0 0 920 330" role="img" aria-label="Comparação visual entre Executores Federais e Operadores que não são Instituições Financeiras">
+              <!-- Left column: Executores Federais -->
+              <rect x="20" y="18" width="424" height="294" rx="16" fill="rgba(211,47,47,0.08)" stroke="rgba(255,59,59,0.4)"/>
+              <text x="40" y="46" fill="#ff9c9c" font-size="12.5" font-weight="800" letter-spacing="1.2">EXECUTORES ESPECIAIS FEDERAIS</text>
+
+              <g class="pop-node" data-step="0.06">
+                <rect x="40" y="64" width="384" height="48" rx="10" fill="rgba(13,12,15,0.85)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="58" y="93" fill="#fff" font-size="14" font-weight="800">Banco do Brasil</text>
+                <text x="408" y="93" text-anchor="end" fill="#a3a7ae" font-size="12">Crédito rural e industrial</text>
+              </g>
+              <g class="pop-node" data-step="0.16">
+                <rect x="40" y="122" width="384" height="48" rx="10" fill="rgba(13,12,15,0.85)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="58" y="151" fill="#fff" font-size="14" font-weight="800">BNDES</text>
+                <text x="408" y="151" text-anchor="end" fill="#a3a7ae" font-size="12">Desenvolvimento econômico</text>
+              </g>
+              <g class="pop-node" data-step="0.26">
+                <rect x="40" y="180" width="384" height="48" rx="10" fill="rgba(13,12,15,0.85)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="58" y="209" fill="#fff" font-size="14" font-weight="800">Caixa (CEF)</text>
+                <text x="408" y="209" text-anchor="end" fill="#a3a7ae" font-size="12">Habitação e saneamento</text>
+              </g>
+              <g class="pop-node" data-step="0.36">
+                <rect x="40" y="238" width="384" height="58" rx="10" fill="rgba(255,176,32,0.13)" stroke="#ffb020"/>
+                <text x="58" y="264" fill="#ffd27a" font-size="14" font-weight="800">BNB e BASA</text>
+                <text x="408" y="264" text-anchor="end" fill="#e6dcc3" font-size="11.5">Desenv. regional (NE / AM)</text>
+                <text x="58" y="283" fill="#a3a7ae" font-size="10">BNB = banco múltiplo federal (Res. CMN nº 5.047/2022)</text>
+              </g>
+
+              <!-- Right column: NÃO IFs -->
+              <rect x="476" y="18" width="424" height="294" rx="16" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.2)"/>
+              <text x="496" y="46" fill="#d4d8df" font-size="12.5" font-weight="800" letter-spacing="1.2">NÃO SÃO INSTITUIÇÕES FINANCEIRAS</text>
+
+              <g class="pop-node" data-step="0.22">
+                <rect x="496" y="68" width="184" height="44" rx="9" fill="rgba(125,135,148,0.18)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="588" y="95" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Bolsas (Valores/Futuros)</text>
+                <rect x="696" y="68" width="184" height="44" rx="9" fill="rgba(125,135,148,0.18)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="788" y="95" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Seguradoras</text>
+                <rect x="496" y="124" width="184" height="44" rx="9" fill="rgba(125,135,148,0.18)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="588" y="151" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Resseguradoras</text>
+                <rect x="696" y="124" width="184" height="44" rx="9" fill="rgba(125,135,148,0.18)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="788" y="151" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Capitalização</text>
+                <rect x="496" y="180" width="384" height="40" rx="9" fill="rgba(125,135,148,0.18)" stroke="rgba(255,255,255,0.16)"/>
+                <text x="688" y="205" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Entidades de Previdência (Abertas e Fechadas)</text>
+              </g>
+              <g class="pop-node" data-step="0.44">
+                <rect x="496" y="236" width="384" height="60" rx="10" fill="rgba(211,47,47,0.18)" stroke="#ff3b3b"/>
+                <text x="688" y="261" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Administradoras de Consórcios · IPs</text>
+                <text x="688" y="281" text-anchor="middle" fill="#ffd9d9" font-size="11">Não são IFs, mas são supervisionadas pelo BCB</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: FLUXO ANIMADO DOS 4 MERCADOS -->
+    <section id="slide-8" class="cena" data-cap="4 Mercados" data-num="8" data-intensity="1.2">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 8 de 9 · Transferência de Recursos em Tempo Real</span>
+              <h2 class="slide-title">Os Quatro Mercados Financeiros</h2>
+            </div>
+            <span class="mini-chip red">Fluxo animado ao vivo</span>
+          </div>
+          <div class="glass stage-box" style="padding:14px;">
+            <canvas id="cvMarkets" role="img" aria-label="Animação do fluxo de dinheiro de poupadores para tomadores através dos quatro mercados financeiros"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: SANÇÕES & COMPARATIVO VISUAL DE REGIMES -->
+    <section id="slide-9" class="cena" data-cap="Regimes Especiais" data-num="9" data-intensity="1.25">
+      <div class="pin">
+        <div class="palco">
+          <div class="palco-head">
+            <div>
+              <span class="eyebrow">Slide 9 de 9 · Supervisão Prudencial e de Conduta</span>
+              <h2 class="slide-title">Sanções (Lei nº 13.506/17) e Regimes Especiais</h2>
+            </div>
+            <div class="chips-strip">
+              <span class="mini-chip red">Multa até 0,5% ou R$ 2 bi</span>
+              <span class="mini-chip amb">Inabilitação até 20 anos</span>
+              <span class="mini-chip">Termo de Compromisso</span>
+            </div>
+          </div>
+
+          <div class="regime-grid">
+            <div class="glass glass-amb regime-card pop-node" data-step="0.08">
+              <span class="mini-chip amb" style="align-self:flex-start;">Lei nº 6.024/1974</span>
+              <h3>Intervenção</h3>
+              <p>Tenta recuperar a instituição. Suspende obrigações vencidas e depósitos por até <strong>6 + 6 meses</strong>.</p>
+              <div class="meter-row"><span>Continuidade operacional</span><div class="meter-track"><div class="meter-fill" style="width:20%;background:#ffb020;"></div></div></div>
+              <div class="meter-row"><span>Severidade / Impacto</span><div class="meter-track"><div class="meter-fill" style="width:65%;background:#ffb020;"></div></div></div>
+            </div>
+
+            <div class="glass regime-card pop-node" data-step="0.26">
+              <span class="mini-chip ok" style="align-self:flex-start;">DL nº 2.321/1987</span>
+              <h3>RAET</h3>
+              <p><strong>Não suspende</strong> as operações normais. Busca reorganização ou venda sob conselho nomeado pelo BCB.</p>
+              <div class="meter-row"><span>Continuidade operacional</span><div class="meter-track"><div class="meter-fill" style="width:100%;background:#38b86a;"></div></div></div>
+              <div class="meter-row"><span>Severidade / Impacto</span><div class="meter-track"><div class="meter-fill" style="width:45%;background:#38b86a;"></div></div></div>
+            </div>
+
+            <div class="glass glass-alert regime-card pop-node" data-step="0.44">
+              <span class="mini-chip red" style="align-self:flex-start;">Lei nº 6.024/1974</span>
+              <h3>Liquidação Extrajudicial</h3>
+              <p>Sem recuperação: encerra atividades, antecipa obrigações, vende ativos e aciona o <strong>FGC</strong>.</p>
+              <div class="meter-row"><span>Continuidade operacional</span><div class="meter-track"><div class="meter-fill" style="width:0%;background:#ff3b3b;"></div></div></div>
+              <div class="meter-row"><span>Severidade / Impacto</span><div class="meter-track"><div class="meter-fill" style="width:100%;background:#ff3b3b;"></div></div></div>
+            </div>
+          </div>
+
+          <p style="font-size:12.5px;color:var(--mut);text-align:center;">Os três Regimes Especiais são decretados pelo BCB e determinam o <strong>afastamento dos administradores</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="encerramento" data-cap="Fim" data-num="9" data-intensity="0.4">
+      <div class="glass enc-card">
+        <span>Módulo 1 concluído · <strong>Estrutura do Sistema Financeiro Nacional (SFN)</strong></span>
+        <a href="#abertura" class="nav-btn" style="text-decoration:none;">↑ Voltar ao topo</a>
+      </div>
+      <footer>
+        <span>Resumo Visual — Conhecimentos Bancários</span>
+        <span>HTML5 + CSS + JS puros · zero dependências externas</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const slides = Array.from(document.querySelectorAll('main > section[data-cap]'));
+      const navTargets = slides.filter(s => s.id);
+      const barra = document.getElementById('barra');
+      const capLabel = document.getElementById('capLabel');
+      const capCount = document.getElementById('capCount');
+      const capBtn = document.getElementById('cap');
+      const capMenu = document.getElementById('capMenu');
+      const menuLinks = Array.from(document.querySelectorAll('#capMenu a'));
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let activeIdx = 0;
+      let particleIntensity = 0.65;
+
+      /* ---------- Background Particles ---------- */
+      const bg = document.getElementById('fundo');
+      const bctx = bg.getContext('2d');
+      let pts = [], bgRaf = null, hidden = document.hidden;
+
+      function initPts() {
+        const w = bg.width = window.innerWidth, h = bg.height = window.innerHeight;
+        pts = Array.from({ length: window.innerWidth < 700 ? 18 : 44 }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: 0.9 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 0.4, vy: -0.15 - Math.random() * 0.42,
+          a: 0.08 + Math.random() * 0.24, red: Math.random() < 0.38
+        }));
+      }
+      function drawPts() {
+        if (hidden) return;
+        bctx.clearRect(0, 0, bg.width, bg.height);
+        const mul = reducedMotion ? 0.05 : particleIntensity;
+        for (const p of pts) {
+          p.x += p.vx * mul; p.y += p.vy * mul;
+          if (p.y < -10) { p.y = bg.height + 10; p.x = Math.random() * bg.width; }
+          if (p.x < -10) p.x = bg.width + 10; if (p.x > bg.width + 10) p.x = -10;
+          bctx.beginPath(); bctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          bctx.fillStyle = p.red ? `rgba(255,59,59,${p.a})` : `rgba(244,244,245,${p.a * 0.5})`;
+          bctx.fill();
+        }
+        if (!reducedMotion) bgRaf = requestAnimationFrame(drawPts);
+      }
+
+      /* ---------- Animated 4 Financial Markets Canvas (Slide 8) ---------- */
+      const mkCanvas = document.getElementById('cvMarkets');
+      const mctx = mkCanvas.getContext('2d');
+      let mkRaf = null;
+      const lanes = [
+        { name: 'Mercado Monetário', sub: 'Papel-moeda · Liquidez · Curtíssimo/Curto', color: '#7d8794', speed: 1.9 },
+        { name: 'Mercado de Crédito', sub: 'Consumo e empresas · Curto/Médio', color: '#ffb020', speed: 1.25 },
+        { name: 'Mercado de Capitais', sub: 'Ações · Ganhos e riscos · Médio/Longo/Indef.', color: '#ff3b3b', speed: 0.85 },
+        { name: 'Mercado de Câmbio', sub: 'Moeda estrangeira · À vista/Curto', color: '#58a6ff', speed: 1.55 }
+      ];
+      const flowTokens = [];
+      lanes.forEach((l, li) => {
+        for (let i = 0; i < 6; i++) flowTokens.push({ li, t: Math.random(), r: 3.5 + Math.random() * 2.5 });
+      });
+
+      function drawMarkets() {
+        if (hidden) return;
+        const rect = mkCanvas.getBoundingClientRect();
+        const w = Math.max(300, Math.round(rect.width)), h = Math.max(260, Math.round(rect.height));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (mkCanvas.width !== w * dpr || mkCanvas.height !== h * dpr) {
+          mkCanvas.width = w * dpr; mkCanvas.height = h * dpr;
+        }
+        mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mctx.clearRect(0, 0, w, h);
+
+        const padX = w < 520 ? 18 : 138;
+        const startX = padX, endX = w - padX;
+        const laneH = (h - 32) / 4;
+
+        // Left & Right Nodes
+        if (w >= 520) {
+          mctx.fillStyle = 'rgba(255,255,255,0.06)'; mctx.strokeStyle = 'rgba(255,255,255,0.25)';
+          mctx.beginPath(); mctx.roundRect(12, 22, 108, h - 44, 14); mctx.fill(); mctx.stroke();
+          mctx.beginPath(); mctx.roundRect(w - 120, 22, 108, h - 44, 14); mctx.fill(); mctx.stroke();
+          mctx.fillStyle = '#f4f4f5'; mctx.font = 'bold 12px system-ui, sans-serif'; mctx.textAlign = 'center';
+          mctx.fillText('POUPADORES', 66, h / 2 - 4);
+          mctx.fillStyle = '#a3a7ae'; mctx.font = '10.5px system-ui, sans-serif';
+          mctx.fillText('Superavitários', 66, h / 2 + 12);
+          mctx.fillStyle = '#f4f4f5'; mctx.font = 'bold 12px system-ui, sans-serif';
+          mctx.fillText('TOMADORES', w - 66, h / 2 - 4);
+          mctx.fillStyle = '#a3a7ae'; mctx.font = '10.5px system-ui, sans-serif';
+          mctx.fillText('Deficitários', w - 66, h / 2 + 12);
+        }
+
+        // Lanes
+        lanes.forEach((l, i) => {
+          const cy = 16 + i * laneH + laneH / 2;
+          mctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          mctx.lineWidth = 2;
+          mctx.beginPath(); mctx.moveTo(startX, cy); mctx.lineTo(endX, cy); mctx.stroke();
+
+          mctx.fillStyle = l.color;
+          mctx.font = 'bold 13px system-ui, sans-serif';
+          mctx.textAlign = 'center';
+          mctx.fillText(l.name, w / 2, cy - 12);
+          mctx.fillStyle = '#a3a7ae';
+          mctx.font = '11px system-ui, sans-serif';
+          mctx.fillText(l.sub, w / 2, cy + 20);
+        });
+
+        // Moving money tokens
+        for (const tk of flowTokens) {
+          if (!reducedMotion) tk.t = (tk.t + 0.004 * lanes[tk.li].speed) % 1;
+          const cy = 16 + tk.li * laneH + laneH / 2;
+          const x = startX + (endX - startX) * tk.t;
+          mctx.fillStyle = lanes[tk.li].color;
+          mctx.shadowColor = lanes[tk.li].color;
+          mctx.shadowBlur = 10;
+          mctx.beginPath(); mctx.arc(x, cy, tk.r, 0, Math.PI * 2); mctx.fill();
+          mctx.shadowBlur = 0;
+        }
+        if (!reducedMotion) mkRaf = requestAnimationFrame(drawMarkets);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        hidden = document.hidden;
+        if (hidden) {
+          if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = null; }
+          if (mkRaf) { cancelAnimationFrame(mkRaf); mkRaf = null; }
+        } else {
+          if (!bgRaf && !reducedMotion) drawPts();
+          if (!mkRaf && !reducedMotion) drawMarkets();
+        }
+      });
+
+      /* ---------- Interactive Banco Múltiplo Builder (Slide 6) ---------- */
+      const selCarts = new Set(['comercial', 'investimento']);
+      function evalBancoMultiplo() {
+        const box = document.getElementById('builderResult');
+        const badge = document.getElementById('builderBadge');
+        const title = document.getElementById('builderTitle');
+        const desc = document.getElementById('builderDesc');
+        const hasCom = selCarts.has('comercial'), hasInv = selCarts.has('investimento'), hasDes = selCarts.has('desenvolvimento');
+        const valid = selCarts.size >= 2 && (hasCom || hasInv);
+
+        title.textContent = `${selCarts.size} carteira${selCarts.size === 1 ? '' : 's'} selecionada${selCarts.size === 1 ? '' : 's'}`;
+        if (valid) {
+          box.className = 'builder-status valid';
+          badge.className = 'mini-chip ok';
+          badge.textContent = hasCom ? 'Válido · Bancário' : 'Válido · Não Bancário';
+          desc.innerHTML = `Cumpre a <strong>Res. CMN nº 2.099/1994</strong>. ${hasCom ? 'Capta depósito à vista (conta-corrente).' : 'Sem carteira comercial → não capta depósito à vista.'}${hasDes ? ' <br><strong style="color:#ffd27a;">Atenção:</strong> Desenvolvimento é restrita a bancos públicos.' : ''}`;
+        } else {
+          box.className = 'builder-status invalid';
+          badge.className = 'mini-chip red';
+          badge.textContent = 'Configuração Inválida';
+          desc.textContent = selCarts.size < 2
+            ? 'Exige no mínimo 2 das 6 carteiras.'
+            : 'Obrigatória a carteira Comercial ou de Investimento.';
+        }
+      }
+      document.getElementById('cartGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.carteira-btn');
+        if (!btn) return;
+        const c = btn.dataset.c;
+        if (selCarts.has(c)) selCarts.delete(c); else selCarts.add(c);
+        btn.classList.toggle('sel', selCarts.has(c));
+        evalBancoMultiplo();
+      });
+
+      /* ---------- Scrollytelling Engine ---------- */
+      let ticking = false;
+      function updateScroll() {
+        ticking = false;
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        barra.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / maxS))})`;
+
+        const vh = window.innerHeight;
+        let current = slides[0];
+        slides.forEach(sec => {
+          const r = sec.getBoundingClientRect();
+          if (r.top <= vh * 0.45 && r.bottom >= vh * 0.25) {
+            current = sec;
+            if (sec.id) activeIdx = Math.max(0, navTargets.findIndex(t => t.id === sec.id));
+          }
+          if (sec.classList.contains('cena')) {
+            const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+            const vis = Math.min(1, Math.max(0, p + 0.35));
+            sec.style.setProperty('--p', p.toFixed(3));
+            sec.style.setProperty('--draw', reducedMotion ? '1' : Math.min(1, vis * 1.4).toFixed(3));
+            sec.querySelectorAll('.pop-node').forEach(el => {
+              const st = parseFloat(el.dataset.step || '0');
+              el.style.setProperty('--op', reducedMotion ? '1' : (vis >= st || r.top > 0 ? '1' : '0.18'));
+            });
+            if (sec.id === 'slide-4') {
+              const arc = document.getElementById('copomArc');
+              if (arc) arc.setAttribute('stroke-dashoffset', String(515 * (1 - (reducedMotion ? 1 : Math.min(1, Math.max(0.2, vis))))));
+            }
+          }
+        });
+
+        if (current) {
+          capLabel.textContent = current.dataset.cap;
+          capCount.textContent = `${current.dataset.num} / 9`;
+          particleIntensity = parseFloat(current.dataset.intensity || '0.7');
+          menuLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${current.id}`));
+        }
+        btnPrev.disabled = activeIdx <= 0;
+        btnNext.disabled = activeIdx >= navTargets.length - 1;
+      }
+
+      const schedule = () => { if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); } };
+      const goTo = idx => {
+        const t = navTargets[Math.max(0, Math.min(navTargets.length - 1, idx))];
+        if (t) t.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      };
+
+      btnPrev.addEventListener('click', () => goTo(activeIdx - 1));
+      btnNext.addEventListener('click', () => goTo(activeIdx + 1));
+      window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') goTo(activeIdx + 1);
+        if (e.key === 'ArrowLeft') goTo(activeIdx - 1);
+      });
+      capBtn.addEventListener('click', () => {
+        const open = capMenu.classList.toggle('open');
+        capBtn.setAttribute('aria-expanded', String(open));
+      });
+      capMenu.addEventListener('click', () => { capMenu.classList.remove('open'); capBtn.setAttribute('aria-expanded', 'false'); });
+      document.addEventListener('click', e => {
+        if (!capBtn.contains(e.target) && !capMenu.contains(e.target)) { capMenu.classList.remove('open'); capBtn.setAttribute('aria-expanded', 'false'); }
+      });
+
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', () => { initPts(); schedule(); }, { passive: true });
+
+      initPts();
+      drawPts();
+      drawMarkets();
+      evalBancoMultiplo();
+      updateScroll();
+    })();
+  </script>
+</body>
+</html>
